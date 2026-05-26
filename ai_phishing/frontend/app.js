@@ -449,17 +449,76 @@ function buildExplainReasons(result) {
     if (text.includes('admin blacklist')) return ['Matched from Admin Blacklist - Priority Override'];
     if (text.includes('admin whitelist')) return ['Matched from Admin Whitelist - Priority Override'];
 
-    const reasons = [];
-    const analysis = result.analysis || {};
-    const prob = result.probability || 0;
+    if (result.explanations && Array.isArray(result.explanations)) {
+        return result.explanations;
+    }
 
-    if (/typo|spoof/.test(text)) reasons.push('Domain spoofing detected');
-    if (/login|verify|secure|update|account|banking/.test(result.url.toLowerCase())) reasons.push('Suspicious keyword found');
-    if ((analysis.domain || '').includes('.') && (analysis.domain || '').split('.').length > 2) reasons.push('Suspicious subdomain structure');
-    if (analysis.is_ip) reasons.push('IP address used instead of domain');
-    if (!analysis.https) reasons.push('No HTTPS present');
-    if (/[!@#$%^&*(),.?":{}|<>]/.test(result.url) && (result.url.match(/[!@#$%^&*(),.?":{}|<>]/g) || []).length > 3) reasons.push('Too many special characters');
-    if (reasons.length === 0) reasons.push('Model prediction based on URL heuristics and learned patterns');
+    const reasons = [];
+    const isPhish = result.result === 'phishing';
+    
+    // Temporary normalization ONLY for explanation checks
+    let checkUrl = result.url || '';
+    if (!checkUrl.startsWith('http')) {
+        checkUrl = 'https://' + checkUrl;
+    }
+    
+    let urlLower = checkUrl.toLowerCase();
+    let domain = '';
+    try {
+        if (checkUrl.includes('://')) {
+            domain = checkUrl.split('://')[1].split('/')[0].split('?')[0].split('#')[0];
+        } else {
+            domain = checkUrl.split('/')[0].split('?')[0].split('#')[0];
+        }
+        domain = domain.split(':')[0].toLowerCase();
+    } catch(e) {}
+
+    const hasHttps = checkUrl.startsWith('https://');
+    
+    const trusted = [
+        "google.com", "gmail.com", "google.co.in", "youtube.com", "microsoft.com",
+        "office.com", "outlook.com", "github.com", "apple.com", "icloud.com",
+        "amazon.com", "amazon.in", "linkedin.com", "facebook.com", "instagram.com",
+        "whatsapp.com", "telegram.org", "reddit.com", "wikipedia.org", "stackoverflow.com",
+        "netflix.com", "spotify.com", "openai.com", "chatgpt.com", "flipkart.com",
+        "paytm.com", "phonepe.com", "sbi.co.in", "hdfcbank.com", "icicibank.com",
+        "axisbank.com", "kotak.com", "indusind.com", "yesbank.in", "canarabank.com",
+        "unionbankofindia.co.in", "irctc.co.in", "uidai.gov.in", "digilocker.gov.in",
+        "cowin.gov.in", "india.gov.in", "adobe.com", "dropbox.com", "zoom.us",
+        "discord.com", "oracle.com", "ibm.com", "nvidia.com", "intel.com", "samsung.com",
+        "indusind.bank.in", "express.co.uk", "telewebion.com", "java.com", "grid.id", 
+        "debate.com.mx", "wp.com", "att.com", "reuters.com", "kumparan.com", "squarespace.com",
+        "blogspot.com.es", "chinadaily.com.cn", "nur.kz", "olx.com.br", "onlinesbi.sbi", 
+        "paypal.com", "mit.edu", "nptel.ac.in"
+    ];
+    
+    const isTrustedDom = trusted.some(t => domain === t || domain.endsWith('.' + t));
+    const suspKeywords = ["login", "secure", "verify", "account", "update", "banking"];
+    const hasSuspKeywords = suspKeywords.some(k => urlLower.includes(k));
+    const subdomainCount = (domain.match(/\./g) || []).length;
+    const hasMultipleSubdomains = subdomainCount >= 2;
+    const isLengthHigh = checkUrl.length > 75;
+    const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(domain);
+    const hasSuspStructure = ["@", ",,", "@@", "///", "--"].some(x => checkUrl.includes(x)) || isIp;
+
+    if (!isPhish) {
+        if (hasHttps) reasons.push('Secure HTTPS connection detected');
+        if (isTrustedDom) reasons.push('Known trusted domain');
+        if (!hasSuspKeywords) reasons.push('No suspicious keywords detected');
+        if (!hasSuspStructure && !hasMultipleSubdomains && !isLengthHigh) reasons.push('URL structure appears normal');
+        
+        const prob = result.probability || 0;
+        if (prob < 0.25) reasons.push('Low phishing probability');
+    } else {
+        if (!hasHttps) reasons.push('No HTTPS security');
+        if (hasSuspKeywords) reasons.push('Suspicious keywords detected');
+        if (hasMultipleSubdomains) reasons.push('Multiple subdomains detected');
+        if (isLengthHigh) reasons.push('URL length unusually high');
+        if (hasSuspStructure) reasons.push('Suspicious URL structure');
+        
+        if (reasons.length === 0) reasons.push('Suspicious URL structure');
+    }
+
     return reasons;
 }
 

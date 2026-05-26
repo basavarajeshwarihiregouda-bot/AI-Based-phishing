@@ -248,4 +248,64 @@ def predict_url_api(url):
         res["result"] = "legitimate"
         res["reason"] = "Known trusted domain"
 
+    # Dynamic Explanations Generation based on extracted URL features
+    explanations = []
+    
+    # Use temporary normalization ONLY for explanation checks
+    check_url = url
+    if not check_url.startswith("http"):
+        check_url = "https://" + check_url
+        
+    check_parsed = urlparse(check_url)
+    check_domain = check_parsed.netloc.replace("www.", "")
+    check_domain_lower = check_domain.lower()
+    
+    is_phish_res = res["result"] == "phishing"
+    has_https = check_url.startswith("https://")
+    
+    is_trusted_dom = False
+    for t in trusted_domains + informational_trusted_domains:
+        if check_domain_lower == t or check_domain_lower.endswith("." + t):
+            is_trusted_dom = True
+            break
+            
+    susp_words = [k for k in ["login", "secure", "verify", "account", "update", "banking"] if k in check_url.lower()]
+    has_susp_keywords = len(susp_words) > 0
+    subdomain_count = check_domain.count('.')
+    has_multiple_subdomains = subdomain_count >= 2
+    is_length_high = len(check_url) > 75
+    
+    is_ip = bool(re.match(r"^\d{1,3}(\.\d{1,3}){3}$", check_domain))
+    has_susp_structure = any(x in check_url for x in ["@", ",,", "@@", "///", "--"]) or is_ip
+    
+    if not is_phish_res:
+        if has_https:
+            explanations.append("Secure HTTPS connection detected")
+        if is_trusted_dom:
+            explanations.append("Known trusted domain")
+        if not has_susp_keywords:
+            explanations.append("No suspicious keywords detected")
+        if not has_susp_structure and not has_multiple_subdomains and not is_length_high:
+            explanations.append("URL structure appears normal")
+        
+        prob_val = res.get("probability", 0.0)
+        if prob_val < 0.25:
+            explanations.append("Low phishing probability")
+    else:
+        if not has_https:
+            explanations.append("No HTTPS security")
+        if has_susp_keywords:
+            explanations.append("Suspicious keywords detected")
+        if has_multiple_subdomains:
+            explanations.append("Multiple subdomains detected")
+        if is_length_high:
+            explanations.append("URL length unusually high")
+        if has_susp_structure:
+            explanations.append("Suspicious URL structure")
+            
+        if not explanations:
+            explanations.append("Suspicious URL structure")
+            
+    res["explanations"] = explanations
+
     return res

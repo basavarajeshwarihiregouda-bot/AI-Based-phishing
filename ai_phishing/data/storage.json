@@ -107,21 +107,549 @@
         }
     },
     "stats": {
-        "total_requests": 135,
-        "phishing": 59,
-        "legitimate": 76,
+        "total_requests": 164,
+        "phishing": 73,
+        "legitimate": 91,
         "users": [
+            "user",
+            "extension_user",
+            "user1",
             "guest",
             "admin",
-            "user",
             "user4",
-            "tester123",
             "newuser",
-            "user1",
-            "extension_user"
+            "tester123"
         ]
     },
     "history": [
+        {
+            "id": "e3b87cfd",
+            "url": "https://www.cloudflare.com",
+            "username": "user",
+            "timestamp": 1779819763.8037958,
+            "result": "phishing",
+            "probability": 0.9967546053814897,
+            "analysis": {
+                "domain": "cloudflare.com",
+                "length": 26,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "explanations": [
+                "Suspicious URL structure"
+            ]
+        },
+        {
+            "id": "d9d2ade6",
+            "url": "https://www.thehindu.com",
+            "username": "user",
+            "timestamp": 1779819731.4474971,
+            "result": "phishing",
+            "probability": 0.9936380060071668,
+            "analysis": {
+                "domain": "thehindu.com",
+                "length": 24,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "explanations": [
+                "Suspicious URL structure"
+            ]
+        },
+        {
+            "id": "688dcec9",
+            "url": "https://www.tvhgch.com",
+            "username": "user",
+            "timestamp": 1779819698.1977274,
+            "result": "phishing",
+            "probability": 0.9869188267193107,
+            "analysis": {
+                "domain": "tvhgch.com",
+                "length": 22,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "explanations": [
+                "Suspicious URL structure"
+            ]
+        },
+        {
+            "id": "2b7b8cc3",
+            "url": "https://www.tesla.com",
+            "username": "user",
+            "timestamp": 1779819687.507835,
+            "result": "phishing",
+            "probability": 0.9804048297606837,
+            "analysis": {
+                "domain": "tesla.com",
+                "length": 21,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "explanations": [
+                "Suspicious URL structure"
+            ]
+        },
+        {
+            "id": "1b0618da",
+            "url": "https://www.airbnb.com",
+            "username": "user",
+            "timestamp": 1779819679.5405347,
+            "result": "phishing",
+            "probability": 0.9865679884209767,
+            "analysis": {
+                "domain": "airbnb.com",
+                "length": 22,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "explanations": [
+                "Suspicious URL structure"
+            ]
+        },
+        {
+            "id": "b734e36f",
+            "url": "https://www.drdo.gov.in",
+            "username": "user",
+            "timestamp": 1779819648.6748934,
+            "result": "phishing",
+            "probability": 0.9872866049155754,
+            "analysis": {
+                "domain": "drdo.gov.in",
+                "length": 23,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "explanations": [
+                "Multiple subdomains detected"
+            ]
+        },
+        {
+            "id": "b6c19875",
+            "url": "https://www.hdfcbank.com/personal/netbanking",
+            "username": "user",
+            "timestamp": 1779819508.606494,
+            "result": "legitimate",
+            "probability": 0.9999999312263542,
+            "analysis": {
+                "domain": "hdfcbank.com",
+                "length": 44,
+                "https": true,
+                "suspicious_keywords": [
+                    "banking"
+                ],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain",
+            "explanations": [
+                "Secure HTTPS connection detected",
+                "Known trusted domain",
+                "URL structure appears normal"
+            ]
+        },
+        {
+            "id": "02d2a0c6",
+            "url": "https://www.irctc.co.in/nget/train-search",
+            "username": "user",
+            "timestamp": 1779819489.6316063,
+            "result": "legitimate",
+            "probability": 0.9999999526772567,
+            "analysis": {
+                "domain": "irctc.co.in",
+                "length": 41,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain",
+            "explanations": [
+                "Secure HTTPS connection detected",
+                "Known trusted domain",
+                "No suspicious keywords detected"
+            ]
+        },
+        {
+            "id": "00d6c4fe",
+            "url": "amazon.in",
+            "username": "user",
+            "timestamp": 1779819462.9296896,
+            "result": "legitimate",
+            "probability": 2.050620604623484e-05,
+            "analysis": {
+                "domain": "amazon.in",
+                "length": 9,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain",
+            "explanations": [
+                "Secure HTTPS connection detected",
+                "Known trusted domain",
+                "No suspicious keywords detected",
+                "URL structure appears normal",
+                "Low phishing probability"
+            ]
+        },
+        {
+            "id": "7848763a",
+            "url": "http://secure-update-account-verify.com/login",
+            "username": "user",
+            "timestamp": 1779819444.2460334,
+            "result": "phishing",
+            "probability": 0.9999999995153561,
+            "analysis": {
+                "domain": "secure-update-account-verify.com",
+                "length": 45,
+                "https": false,
+                "suspicious_keywords": [
+                    "login",
+                    "secure",
+                    "verify",
+                    "account",
+                    "update"
+                ],
+                "is_ip": false
+            },
+            "explanations": [
+                "No HTTPS security",
+                "Suspicious keywords detected"
+            ]
+        },
+        {
+            "id": "2c4eb311",
+            "url": "http://netflix-billing-update-required.net",
+            "username": "user",
+            "timestamp": 1779819423.5587807,
+            "result": "phishing",
+            "probability": 0.9999999134713741,
+            "analysis": {
+                "domain": "netflix-billing-update-required.net",
+                "length": 42,
+                "https": false,
+                "suspicious_keywords": [
+                    "update"
+                ],
+                "is_ip": false
+            },
+            "explanations": [
+                "No HTTPS security",
+                "Suspicious keywords detected"
+            ]
+        },
+        {
+            "id": "2588a5c1",
+            "url": "http://appleid.apple.com.update-billing-info.com",
+            "username": "user",
+            "timestamp": 1779819376.3360302,
+            "result": "phishing",
+            "probability": 0.9999998608266223,
+            "analysis": {
+                "domain": "appleid.apple.com.update-billing-info.com",
+                "length": 48,
+                "https": false,
+                "suspicious_keywords": [
+                    "update"
+                ],
+                "is_ip": false
+            },
+            "explanations": [
+                "No HTTPS security",
+                "Suspicious keywords detected",
+                "Multiple subdomains detected"
+            ]
+        },
+        {
+            "id": "6ced5c5f",
+            "url": "http://www.account-verification-service-update-required-immediately-to-prevent-suspension.com/login?token=8475839202847563829",
+            "username": "user",
+            "timestamp": 1779819318.9946392,
+            "result": "phishing",
+            "probability": 1.0,
+            "analysis": {
+                "domain": "account-verification-service-update-required-immediately-to-prevent-suspension.com",
+                "length": 125,
+                "https": false,
+                "suspicious_keywords": [
+                    "login",
+                    "account",
+                    "update"
+                ],
+                "is_ip": false
+            },
+            "explanations": [
+                "No HTTPS security",
+                "Suspicious keywords detected",
+                "URL length unusually high"
+            ]
+        },
+        {
+            "id": "9ec16a49",
+            "url": "http://g00gle.fake-login.xyz",
+            "username": "guest",
+            "timestamp": 1779818811.306646,
+            "result": "phishing",
+            "probability": 0.9998842889252318,
+            "analysis": {
+                "domain": "g00gle.fake-login.xyz",
+                "length": 28,
+                "https": false,
+                "suspicious_keywords": [
+                    "login"
+                ],
+                "is_ip": false
+            },
+            "explanations": [
+                "No HTTPS security",
+                "Suspicious keywords detected",
+                "Multiple subdomains detected"
+            ]
+        },
+        {
+            "id": "b0bf1e51",
+            "url": "google.com",
+            "username": "guest",
+            "timestamp": 1779818811.2890403,
+            "result": "legitimate",
+            "probability": 1.3549112102722958e-05,
+            "analysis": {
+                "domain": "google.com",
+                "length": 10,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain",
+            "explanations": [
+                "Secure HTTPS connection detected",
+                "Known trusted domain",
+                "No suspicious keywords detected",
+                "URL structure appears normal",
+                "Low phishing probability"
+            ]
+        },
+        {
+            "id": "2dad6848",
+            "url": "netflix.com",
+            "username": "user",
+            "timestamp": 1779818205.320859,
+            "result": "legitimate",
+            "probability": 1.5290417725113967e-05,
+            "analysis": {
+                "domain": "netflix.com",
+                "length": 11,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain"
+        },
+        {
+            "id": "f1363cff",
+            "url": "asfgh.com",
+            "username": "user",
+            "timestamp": 1779818178.2727947,
+            "result": "legitimate",
+            "probability": 1.2563546108576258e-05,
+            "analysis": {
+                "domain": "asfgh.com",
+                "length": 9,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            }
+        },
+        {
+            "id": "46f6dcb0",
+            "url": "https://sdmcet.ac.in",
+            "username": "user",
+            "timestamp": 1779816658.8987696,
+            "result": "phishing",
+            "probability": 0.9753285049942323,
+            "analysis": {
+                "domain": "sdmcet.ac.in",
+                "length": 20,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            }
+        },
+        {
+            "id": "e6af87e3",
+            "url": "https://sdmcet.com",
+            "username": "user",
+            "timestamp": 1779816608.7075536,
+            "result": "phishing",
+            "probability": 0.957595031811602,
+            "analysis": {
+                "domain": "sdmcet.com",
+                "length": 18,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            }
+        },
+        {
+            "id": "23bec29c",
+            "url": "https://sdmcet.ac.in/",
+            "username": "user",
+            "timestamp": 1779816597.6305103,
+            "result": "phishing",
+            "probability": 0.999916582527644,
+            "analysis": {
+                "domain": "sdmcet.ac.in",
+                "length": 21,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            }
+        },
+        {
+            "id": "82d5cc4d",
+            "url": "https://chromewebstore.google.com/",
+            "username": "user",
+            "timestamp": 1779816527.7110467,
+            "result": "legitimate",
+            "probability": 0.9999990764996196,
+            "analysis": {
+                "domain": "chromewebstore.google.com",
+                "length": 34,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain"
+        },
+        {
+            "id": "d9992be9",
+            "url": "kjhgf.com",
+            "username": "user",
+            "timestamp": 1779816488.2446785,
+            "result": "legitimate",
+            "probability": 6.981479320760026e-06,
+            "analysis": {
+                "domain": "kjhgf.com",
+                "length": 9,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            }
+        },
+        {
+            "id": "6c820a12",
+            "url": "abcd.com",
+            "username": "user",
+            "timestamp": 1779816446.9471428,
+            "result": "legitimate",
+            "probability": 1.3201128594225408e-05,
+            "analysis": {
+                "domain": "abcd.com",
+                "length": 8,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            }
+        },
+        {
+            "id": "90328b5e",
+            "url": "fghh.com",
+            "username": "user",
+            "timestamp": 1779816424.1888912,
+            "result": "legitimate",
+            "probability": 1.2545204124441008e-05,
+            "analysis": {
+                "domain": "fghh.com",
+                "length": 8,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            }
+        },
+        {
+            "id": "90d40509",
+            "url": "example.com",
+            "username": "user",
+            "timestamp": 1779816393.8536994,
+            "result": "legitimate",
+            "probability": 8.876396081246437e-06,
+            "analysis": {
+                "domain": "example.com",
+                "length": 11,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            }
+        },
+        {
+            "id": "454056db",
+            "url": "https://www.indusind.com",
+            "username": "user",
+            "timestamp": 1779813000.0642445,
+            "result": "legitimate",
+            "probability": 0.9936031766457014,
+            "analysis": {
+                "domain": "indusind.com",
+                "length": 24,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain"
+        },
+        {
+            "id": "df53fc2a",
+            "url": "ibm.com",
+            "username": "user",
+            "timestamp": 1779812697.229341,
+            "result": "legitimate",
+            "probability": 1.4563265743407164e-05,
+            "analysis": {
+                "domain": "ibm.com",
+                "length": 7,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain"
+        },
+        {
+            "id": "530b0841",
+            "url": "irctc.co.in",
+            "username": "user",
+            "timestamp": 1779812246.8704243,
+            "result": "legitimate",
+            "probability": 1.2098938018049783e-05,
+            "analysis": {
+                "domain": "irctc.co.in",
+                "length": 11,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain"
+        },
+        {
+            "id": "5674b7bf",
+            "url": "telegram.org",
+            "username": "user",
+            "timestamp": 1779812174.127868,
+            "result": "legitimate",
+            "probability": 1.7467924828990835e-05,
+            "analysis": {
+                "domain": "telegram.org",
+                "length": 12,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain"
+        },
         {
             "id": "df06cdb9",
             "url": "https://www.sdmcet.com",
@@ -1211,456 +1739,6 @@
             "analysis": {
                 "domain": "chatgpt.com",
                 "length": 19,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "e14dacee",
-            "url": "https://chatgpt.com/",
-            "username": "user",
-            "timestamp": 1778301514.8402014,
-            "result": "legitimate",
-            "reason": "Legitimate URL (Admin Whitelist)",
-            "probability": 1.0,
-            "analysis": {
-                "domain": "chatgpt.com",
-                "https": true,
-                "is_ip": false,
-                "length": 20,
-                "suspicious_keywords": []
-            }
-        },
-        {
-            "id": "83d0a7df",
-            "url": "https://chatgpt.com/",
-            "username": "user",
-            "timestamp": 1778301295.9998224,
-            "result": "legitimate",
-            "reason": "Legitimate URL (Admin Whitelist)",
-            "probability": 1.0,
-            "analysis": {
-                "domain": "chatgpt.com",
-                "https": true,
-                "is_ip": false,
-                "length": 20,
-                "suspicious_keywords": []
-            }
-        },
-        {
-            "id": "461c39e0",
-            "url": "https://web.whatsapp.com/",
-            "username": "admin",
-            "timestamp": 1778267275.883716,
-            "result": "legitimate",
-            "reason": "Legitimate URL (Admin Whitelist)",
-            "probability": 1.0,
-            "analysis": {
-                "domain": "web.whatsapp.com",
-                "https": true,
-                "is_ip": false,
-                "length": 25,
-                "suspicious_keywords": []
-            }
-        },
-        {
-            "id": "db9a8985",
-            "url": "https://chatgpt.com/",
-            "username": "admin",
-            "timestamp": 1778267244.2159364,
-            "result": "legitimate",
-            "reason": "Legitimate URL (Admin Whitelist)",
-            "probability": 1.0,
-            "analysis": {
-                "domain": "chatgpt.com",
-                "https": true,
-                "is_ip": false,
-                "length": 20,
-                "suspicious_keywords": []
-            }
-        },
-        {
-            "id": "f169344e",
-            "url": "https://web.whatsapp.com/",
-            "username": "admin",
-            "timestamp": 1778263111.248878,
-            "result": "phishing",
-            "probability": 0.9999784157624163,
-            "analysis": {
-                "domain": "web.whatsapp.com",
-                "length": 25,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "31e0c04e",
-            "url": "http://microsoft.com",
-            "username": "admin",
-            "timestamp": 1778261814.0565975,
-            "result": "legitimate",
-            "reason": "trusted domain",
-            "analysis": {
-                "domain": "microsoft.com",
-                "length": 20,
-                "https": false,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "ad163b29",
-            "url": "http://microsoft-support-alert.tk",
-            "username": "admin",
-            "timestamp": 1778261784.1989715,
-            "result": "phishing",
-            "probability": 0.9999939375014129,
-            "analysis": {
-                "domain": "microsoft-support-alert.tk",
-                "length": 33,
-                "https": false,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "28a5f45f",
-            "url": "https://www.linkedin.com",
-            "username": "user",
-            "timestamp": 1778259361.120466,
-            "result": "legitimate",
-            "reason": "trusted domain",
-            "analysis": {
-                "domain": "linkedin.com",
-                "length": 24,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "1c98f753",
-            "url": "\"https://www.wikipedia.org",
-            "username": "user",
-            "timestamp": 1778259316.215758,
-            "result": "legitimate",
-            "probability": 0.5035400988601104,
-            "analysis": {
-                "domain": "",
-                "length": 26,
-                "https": false,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "282c6c91",
-            "url": "http://microsoft-support-alert.tk",
-            "username": "user",
-            "timestamp": 1778259297.845368,
-            "result": "phishing",
-            "probability": 0.9999939375014129,
-            "analysis": {
-                "domain": "microsoft-support-alert.tk",
-                "length": 33,
-                "https": false,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "e8eeb8b5",
-            "url": "http://verify-instagram-account.ml",
-            "username": "user",
-            "timestamp": 1778259277.4868598,
-            "result": "phishing",
-            "probability": 0.9999971015872533,
-            "analysis": {
-                "domain": "verify-instagram-account.ml",
-                "length": 34,
-                "https": false,
-                "suspicious_keywords": [
-                    "verify",
-                    "account"
-                ],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "cadf38e1",
-            "url": "https://www.msn.com/",
-            "username": "guest",
-            "timestamp": 1778177519.7080958,
-            "result": "phishing",
-            "probability": 0.9998636039440723,
-            "analysis": {
-                "domain": "msn.com",
-                "length": 20,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "2d4818bf",
-            "url": "https://chatgpt.com",
-            "username": "guest",
-            "timestamp": 1778177480.294903,
-            "result": "phishing",
-            "probability": 0.9721287243039403,
-            "analysis": {
-                "domain": "chatgpt.com",
-                "length": 19,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "39eee677",
-            "url": "https://www.netfliix.com",
-            "username": "user",
-            "timestamp": 1778177117.40124,
-            "result": "phishing",
-            "probability": 0.9932943629627656,
-            "analysis": {
-                "domain": "netfliix.com",
-                "length": 24,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "f626b477",
-            "url": "https://www.netflix.com",
-            "username": "user",
-            "timestamp": 1778177107.6956608,
-            "result": "phishing",
-            "probability": 0.9904158723474581,
-            "analysis": {
-                "domain": "netflix.com",
-                "length": 23,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "f3971725",
-            "url": "http://chatgpt.com",
-            "username": "user",
-            "timestamp": 1778177090.5227447,
-            "result": "phishing",
-            "probability": 0.9876580961774879,
-            "analysis": {
-                "domain": "chatgpt.com",
-                "length": 18,
-                "https": false,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "22695471",
-            "url": "http://facebook.com",
-            "username": "user",
-            "timestamp": 1778177074.042883,
-            "result": "legitimate",
-            "reason": "trusted domain",
-            "analysis": {
-                "domain": "facebook.com",
-                "length": 19,
-                "https": false,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "b33ef58f",
-            "url": "http://facebook-password-reset.xyz",
-            "username": "user",
-            "timestamp": 1778177065.0114386,
-            "result": "phishing",
-            "probability": 0.9999957707011591,
-            "analysis": {
-                "domain": "facebook-password-reset.xyz",
-                "length": 34,
-                "https": false,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "4c57aedb",
-            "url": "http://appleid-login-confirm.info",
-            "username": "user",
-            "timestamp": 1778177045.1930456,
-            "result": "phishing",
-            "probability": 0.9999952916563174,
-            "analysis": {
-                "domain": "appleid-login-confirm.info",
-                "length": 33,
-                "https": false,
-                "suspicious_keywords": [
-                    "login"
-                ],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "faba2e38",
-            "url": "https://www.kaggle.com",
-            "username": "user",
-            "timestamp": 1778176974.6551273,
-            "result": "legitimate",
-            "reason": "trusted domain",
-            "analysis": {
-                "domain": "kaggle.com",
-                "length": 22,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "d2b26805",
-            "url": "https://ocw.mit.edu",
-            "username": "user",
-            "timestamp": 1778176957.2071764,
-            "result": "legitimate",
-            "reason": "trusted domain",
-            "analysis": {
-                "domain": "ocw.mit.edu",
-                "length": 19,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "17d6eecd",
-            "url": "https://chatgpt.com",
-            "username": "user",
-            "timestamp": 1778176938.1867492,
-            "result": "phishing",
-            "probability": 0.9721287243039403,
-            "analysis": {
-                "domain": "chatgpt.com",
-                "length": 19,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "17f65d19",
-            "url": "https://chatgpt.com/",
-            "username": "user",
-            "timestamp": 1778176919.3886523,
-            "result": "phishing",
-            "probability": 0.9999074900905704,
-            "analysis": {
-                "domain": "chatgpt.com",
-                "length": 20,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "c4aebf6a",
-            "url": "http://paypal-login.xyz",
-            "username": "user",
-            "timestamp": 1778176903.127076,
-            "result": "phishing",
-            "probability": 0.9995696011150417,
-            "analysis": {
-                "domain": "paypal-login.xyz",
-                "length": 23,
-                "https": false,
-                "suspicious_keywords": [
-                    "login"
-                ],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "aae653d9",
-            "url": "http://bit.ly/login",
-            "username": "user",
-            "timestamp": 1778176877.7693167,
-            "result": "phishing",
-            "reason": "shortened url",
-            "analysis": {
-                "domain": "bit.ly",
-                "length": 19,
-                "https": false,
-                "suspicious_keywords": [
-                    "login"
-                ],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "56332849",
-            "url": "http://192.168.1.1/login",
-            "username": "user",
-            "timestamp": 1778176853.466216,
-            "result": "phishing",
-            "probability": 0.9999748626532741,
-            "analysis": {
-                "domain": "192.168.1.1",
-                "length": 24,
-                "https": false,
-                "suspicious_keywords": [
-                    "login"
-                ],
-                "is_ip": true
-            }
-        },
-        {
-            "id": "1b267b9f",
-            "url": "https://www.coursera.org",
-            "username": "user",
-            "timestamp": 1778176715.7219791,
-            "result": "legitimate",
-            "reason": "trusted domain",
-            "analysis": {
-                "domain": "coursera.org",
-                "length": 24,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "da363ea0",
-            "url": "https://www.iciciibank.com",
-            "username": "user4",
-            "timestamp": 1778092484.32414,
-            "result": "phishing",
-            "reason": "typo detected",
-            "analysis": {
-                "domain": "iciciibank.com",
-                "length": 26,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "f35402fa",
-            "url": "https://www.icicibank.com",
-            "username": "user4",
-            "timestamp": 1778092473.4142587,
-            "result": "legitimate",
-            "reason": "trusted domain",
-            "analysis": {
-                "domain": "icicibank.com",
-                "length": 25,
                 "https": true,
                 "suspicious_keywords": [],
                 "is_ip": false

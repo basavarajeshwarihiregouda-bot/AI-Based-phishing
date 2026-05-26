@@ -1,6 +1,56 @@
 const SUSPICIOUS_KEYWORDS = ["login", "verify", "password", "otp", "bank", "urgent"];
 
+function normalizeTabUrl(urlStr) {
+    try {
+        let cleaned = urlStr.trim();
+        let hostname = "";
+        if (cleaned.includes("://")) {
+            hostname = cleaned.split("://")[1].split("/")[0].split("?")[0].split("#")[0];
+        } else {
+            hostname = cleaned.split("/")[0].split("?")[0].split("#")[0];
+        }
+        
+        hostname = hostname.split(":")[0];
+        let domain = hostname.toLowerCase();
+        
+        if (domain.startsWith("www.")) {
+            domain = domain.slice(4);
+        }
+        
+        const trustedDomains = [
+            "google.com", "gmail.com", "google.co.in", "youtube.com", "microsoft.com",
+            "office.com", "outlook.com", "github.com", "apple.com", "icloud.com",
+            "amazon.com", "amazon.in", "linkedin.com", "facebook.com", "instagram.com",
+            "whatsapp.com", "telegram.org", "reddit.com", "wikipedia.org", "stackoverflow.com",
+            "netflix.com", "spotify.com", "openai.com", "chatgpt.com", "flipkart.com",
+            "paytm.com", "phonepe.com", "sbi.co.in", "hdfcbank.com", "icicibank.com",
+            "axisbank.com", "kotak.com", "indusind.com", "yesbank.in", "canarabank.com",
+            "unionbankofindia.co.in", "irctc.co.in", "uidai.gov.in", "digilocker.gov.in",
+            "cowin.gov.in", "india.gov.in", "adobe.com", "dropbox.com", "zoom.us",
+            "discord.com", "oracle.com", "ibm.com", "nvidia.com", "intel.com", "samsung.com",
+            "indusind.bank.in"
+        ];
+        
+        const matchedBase = trustedDomains.find(d => domain === d || domain.endsWith("." + d));
+        if (matchedBase) {
+            return matchedBase;
+        }
+    } catch (e) {
+        console.error("Error normalizing URL:", e);
+    }
+    return urlStr;
+}
+
 function scanPage() {
+    const currentUrl = window.location.href;
+    const normalizedUrl = normalizeTabUrl(currentUrl);
+    const isTrusted = currentUrl !== normalizedUrl;
+    
+    if (isTrusted) {
+        console.log("Silent scan: page belongs to trusted domain", normalizedUrl);
+        return;
+    }
+
     const text = document.body.innerText.toLowerCase();
     
     const foundKeywords = SUSPICIOUS_KEYWORDS.filter(word => {
@@ -10,8 +60,6 @@ function scanPage() {
     });
     
     if (foundKeywords.length > 0) {
-        showWarningAlert(foundKeywords);
-        
         // Optionally notify background script
         try {
             chrome.runtime.sendMessage({ 
@@ -20,60 +68,6 @@ function scanPage() {
             });
         } catch(e) {}
     }
-}
-
-function showWarningAlert(keywords) {
-    // Check if alert already exists
-    if (document.getElementById("phishguard-content-alert")) return;
-    
-    const overlay = document.createElement("div");
-    overlay.id = "phishguard-content-alert";
-    overlay.style.cssText = `
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        width: 320px;
-        background: rgba(15, 15, 42, 0.95);
-        border: 1px solid rgba(239, 68, 68, 0.4);
-        border-radius: 8px;
-        box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
-        color: #fff;
-        font-family: 'Inter', -apple-system, sans-serif;
-        z-index: 2147483647;
-        padding: 16px;
-        backdrop-filter: blur(10px);
-        transform: translateX(400px);
-        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    `;
-    
-    overlay.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
-            <div style="display:flex; align-items:center; gap:8px; color:#ef4444; font-weight:bold;">
-                <span style="font-size:1.2rem;">⚠️</span>
-                PhishGuard Alert
-            </div>
-            <button id="phishguard-close-btn" style="background:transparent; border:none; color:#9ca3af; cursor:pointer; font-size:1rem;">✕</button>
-        </div>
-        <p style="font-size:0.85rem; color:#d1d5db; margin:0 0 12px 0; line-height:1.4;">
-            This page is asking for sensitive information. We detected the following keywords:
-        </p>
-        <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            ${keywords.map(k => `<span style="background:rgba(239,68,68,0.2); color:#ef4444; padding:2px 8px; border-radius:12px; font-size:0.75rem; border:1px solid rgba(239,68,68,0.3);">${k}</span>`).join('')}
-        </div>
-    `;
-    
-    document.body.appendChild(overlay);
-    
-    // Slide in animation
-    setTimeout(() => {
-        overlay.style.transform = "translateX(0)";
-    }, 100);
-    
-    // Close button logic
-    document.getElementById("phishguard-close-btn").addEventListener("click", () => {
-        overlay.style.transform = "translateX(400px)";
-        setTimeout(() => overlay.remove(), 400);
-    });
 }
 
 // Run scanner after page loads
