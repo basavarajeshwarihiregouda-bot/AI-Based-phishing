@@ -1,7 +1,7 @@
 // ===== MAIN APP ORCHESTRATOR =====
 import { authenticate, register, logout, getCurrentUser, resetPassword } from './auth.js';
-import { 
-    scanUrl, fetchStats, fetchMetrics, fetchCharts, fetchHistory, deleteScan, 
+import {
+    scanUrl, fetchStats, fetchMetrics, fetchCharts, fetchHistory, deleteScan,
     bookmarkUrl, fetchBookmarks, retrainModel, fetchRules, addBlacklist, addWhitelist, removeBlacklist, removeWhitelist
 } from './scanner.js?v=4';
 import { createLineChart, createBarChart, createDoughnutChart, createFeatureChart } from './chart.js?v=3';
@@ -52,7 +52,7 @@ let currentAdminScanRecord = null;
 function init() {
     const savedTheme = localStorage.getItem('theme') || 'dark-mode';
     document.body.className = savedTheme;
-    
+
     if (currentUser) {
         if (currentUser.role === 'admin') {
             showPage('admin');
@@ -70,7 +70,7 @@ function init() {
 function showPage(name) {
     Object.values(pages).forEach(p => p.classList.remove('active'));
     pages[name].classList.add('active');
-    
+
     // Toggle Chatbot FAB visibility
     const fab = document.getElementById('chatbot-fab');
     if (fab) {
@@ -90,7 +90,7 @@ authTabs?.querySelectorAll('.auth-tab').forEach(tab => {
         tab.classList.add('active');
         currentAuthRole = tab.dataset.role;
         loginError.classList.add('hidden');
-        
+
         const label = document.getElementById('login-id-label');
         if (currentAuthRole === 'admin') {
             label.textContent = "Admin ID";
@@ -106,7 +106,7 @@ toggleModeBtn?.addEventListener('click', (e) => {
     e.preventDefault();
     isSignUpMode = !isSignUpMode;
     loginError.classList.add('hidden');
-    
+
     if (isSignUpMode) {
         loginForm.classList.add('hidden');
         forgotForm.classList.add('hidden');
@@ -148,7 +148,7 @@ loginForm?.addEventListener('submit', async (e) => {
         const user = await authenticate(u, p);
         if (!user) throw new Error("Invalid credentials");
         if (currentAuthRole === 'admin' && user.role !== 'admin') throw new Error("Admin access required");
-        
+
         currentUser = user;
         if (user.role === 'admin') {
             showPage('admin');
@@ -159,8 +159,38 @@ loginForm?.addEventListener('submit', async (e) => {
             refreshUserDashboard();
         }
     } catch (err) {
-        loginError.textContent = err.message;
+        loginError.textContent = err.message || err;
         loginError.classList.remove('hidden');
+
+        if (err.lockout) {
+            const loginBtn = document.getElementById('login-btn');
+            if (loginBtn) {
+                loginBtn.disabled = true;
+                let remaining = err.remaining || 60;
+                const loginBtnText = document.getElementById('login-btn-text');
+                const originalText = loginBtnText ? loginBtnText.textContent : "Sign In";
+
+                if (loginBtnText) {
+                    loginBtnText.textContent = `Locked (${remaining}s)`;
+                }
+
+                const interval = setInterval(() => {
+                    remaining--;
+                    if (remaining <= 0) {
+                        clearInterval(interval);
+                        loginBtn.disabled = false;
+                        if (loginBtnText) {
+                            loginBtnText.textContent = originalText;
+                        }
+                        loginError.classList.add('hidden');
+                    } else {
+                        if (loginBtnText) {
+                            loginBtnText.textContent = `Locked (${remaining}s)`;
+                        }
+                    }
+                }, 1000);
+            }
+        }
     }
 });
 
@@ -170,7 +200,15 @@ signupForm?.addEventListener('submit', async (e) => {
     const u = document.getElementById('signup-username').value.trim();
     const em = document.getElementById('signup-email').value.trim();
     const p = document.getElementById('signup-password').value;
-    
+
+    // USERNAME VALIDATION
+    const uRegex = /^[A-Za-z]{1,30}$/;
+    if (!uRegex.test(u)) {
+        loginError.textContent = "Username must contain only alphabets and max 30 characters";
+        loginError.classList.remove('hidden');
+        return;
+    }
+
     // PASSWORD VALIDATION
     if (p.length < 6) {
         loginError.textContent = "Password must be 6+ chars";
@@ -204,6 +242,18 @@ signupForm?.addEventListener('submit', async (e) => {
     }
 });
 
+document.getElementById('signup-username')?.addEventListener('input', (e) => {
+    const val = e.target.value;
+    const regex = /^[A-Za-z]{0,30}$/; // allow empty value so it doesn't immediately show error when cleared
+    const strictRegex = /^[A-Za-z]{1,30}$/;
+    if (val && !strictRegex.test(val)) {
+        loginError.textContent = "Username must contain only alphabets and max 30 characters";
+        loginError.classList.remove('hidden');
+    } else {
+        loginError.classList.add('hidden');
+    }
+});
+
 forgotForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const u = document.getElementById('forgot-username').value.trim();
@@ -226,13 +276,33 @@ forgotForm?.addEventListener('submit', async (e) => {
 
 // ===== SCANNER LOGIC =====
 scanBtn?.addEventListener('click', async () => {
-    const url = urlInput.value.trim();
+    let url = urlInput.value.trim();
     if (!url) return;
-    
+
+    // Clean and normalize common malformed scheme typos
+    if (url.startsWith("https//")) {
+        url = "https://" + url.slice(7);
+    } else if (url.startsWith("http//")) {
+        url = "http://" + url.slice(6);
+    } else if (url.startsWith("https:") && !url.startsWith("https://")) {
+        url = "https://" + url.slice(6);
+    } else if (url.startsWith("http:") && !url.startsWith("http://")) {
+        url = "http://" + url.slice(5);
+    }
+
+    // URL Validation
+    const urlPattern = /^(?:https?:\/\/)?(?:www\.)?(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/.*)?$/i;
+    if (!urlPattern.test(url)) {
+        alert("IT IS NOT A VALID URL");
+        return;
+    }
+
+    urlInput.value = url;
+
     scanBtn.disabled = true;
     scanSpinner.classList.remove('hidden');
     resultCard.classList.add('hidden');
-    
+
     try {
         const res = await scanUrl(url, currentUser.username);
         currentScanRecord = res;
@@ -244,17 +314,37 @@ scanBtn?.addEventListener('click', async () => {
 
 // ===== ADMIN SCAN LOGIC =====
 document.getElementById('admin-scan-btn')?.addEventListener('click', async () => {
-    const url = document.getElementById('admin-url-input').value.trim();
+    let url = document.getElementById('admin-url-input').value.trim();
     if (!url) return;
-    
+
+    // Clean and normalize common malformed scheme typos
+    if (url.startsWith("https//")) {
+        url = "https://" + url.slice(7);
+    } else if (url.startsWith("http//")) {
+        url = "http://" + url.slice(6);
+    } else if (url.startsWith("https:") && !url.startsWith("https://")) {
+        url = "https://" + url.slice(6);
+    } else if (url.startsWith("http:") && !url.startsWith("http://")) {
+        url = "http://" + url.slice(5);
+    }
+
+    // URL Validation
+    const urlPattern = /^(?:https?:\/\/)?(?:www\.)?(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/.*)?$/i;
+    if (!urlPattern.test(url)) {
+        alert("IT IS NOT A VALID URL");
+        return;
+    }
+
+    document.getElementById('admin-url-input').value = url;
+
     const adminScanBtn = document.getElementById('admin-scan-btn');
     const adminScanSpinner = document.getElementById('admin-scan-spinner');
     const adminResultCard = document.getElementById('admin-result-card');
-    
+
     adminScanBtn.disabled = true;
     adminScanSpinner.classList.remove('hidden');
     adminResultCard.classList.add('hidden');
-    
+
     try {
         const res = await scanUrl(url, 'admin');
         displayAdminResult(res);
@@ -358,7 +448,7 @@ function buildExplainReasons(result) {
     const text = (result.reason || '').toLowerCase();
     if (text.includes('admin blacklist')) return ['Matched from Admin Blacklist - Priority Override'];
     if (text.includes('admin whitelist')) return ['Matched from Admin Whitelist - Priority Override'];
-    
+
     const reasons = [];
     const analysis = result.analysis || {};
     const prob = result.probability || 0;
@@ -386,7 +476,7 @@ async function submitReport(record, reportType) {
     if (!record) return;
     const comment = prompt(`Report this URL as ${reportType === 'Actually Phishing' ? 'Phishing' : 'Legitimate'}?\n\nOptional: Enter a comment for this report:`);
     if (comment === null) return; // User cancelled
-    
+
     try {
         const response = await fetch(`${BACKEND_API}/report`, {
             method: "POST",
@@ -477,11 +567,11 @@ async function refreshUserDashboard() {
         const history = await fetchUserHistory(currentUser.username);
         const userHistory = history.filter(h => h.username === currentUser.username);
         renderHistory(userHistory);
-        
+
         const bookmarks = await fetchBookmarks(currentUser.username);
         renderBookmarks(bookmarks);
         refreshUserAnalytics();
-        
+
         if (currentUser) {
             refreshNotifications(currentUser.username);
         }
@@ -595,7 +685,7 @@ adminTabs?.querySelectorAll('.admin-tab').forEach(tab => {
     tab.addEventListener('click', () => {
         adminTabs.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
         tab.classList.add('active');
-        
+
         const target = tab.dataset.panel;
         adminPanels.forEach(p => {
             p.classList.remove('active');
@@ -650,74 +740,74 @@ async function refreshAdminDashboard() {
         const [stats, metrics, charts] = await Promise.all([fetchStats(), fetchMetrics(), fetchCharts()]);
         console.log('refreshAdminDashboard', { stats, metrics, charts });
 
-            setText('dashboard-total', metrics.total_urls);
-            setText('dashboard-threats', metrics.phishing);
-            setText('dashboard-safe', metrics.legitimate);
-            setText('dashboard-rate', `${metrics.accuracy}%`);
-            setText('stat-active-users', stats.total_users);
-            setText('stat-confidence', `${stats.avg_confidence}%`);
-            setText('perf-accuracy', `${metrics.accuracy}%`);
-            setText('perf-precision', `${metrics.precision}%`);
-            setText('perf-recall', `${metrics.recall}%`);
-            setText('perf-f1', `${metrics.f1_score}%`);
+        setText('dashboard-total', metrics.total_urls);
+        setText('dashboard-threats', metrics.phishing);
+        setText('dashboard-safe', metrics.legitimate);
+        setText('dashboard-rate', `${metrics.accuracy}%`);
+        setText('stat-active-users', stats.total_users);
+        setText('stat-confidence', `${stats.avg_confidence}%`);
+        setText('perf-accuracy', `${metrics.accuracy}%`);
+        setText('perf-precision', `${metrics.precision}%`);
+        setText('perf-recall', `${metrics.recall}%`);
+        setText('perf-f1', `${metrics.f1_score}%`);
 
-            setText('confusion-true-positive', metrics.confusion_matrix.true_positives);
-            setText('confusion-false-positive', metrics.confusion_matrix.false_positives);
-            setText('confusion-true-negative', metrics.confusion_matrix.true_negatives);
-            setText('confusion-false-negative', metrics.confusion_matrix.false_negatives);
+        setText('confusion-true-positive', metrics.confusion_matrix.true_positives);
+        setText('confusion-false-positive', metrics.confusion_matrix.false_positives);
+        setText('confusion-true-negative', metrics.confusion_matrix.true_negatives);
+        setText('confusion-false-negative', metrics.confusion_matrix.false_negatives);
 
-            createFeatureChart(
-                document.getElementById('feature-chart'),
-                charts.feature_importance.map(i => i.label),
-                charts.feature_importance.map(i => i.value * 100)
-            );
+        createFeatureChart(
+            document.getElementById('feature-chart'),
+            charts.feature_importance.map(i => i.label),
+            charts.feature_importance.map(i => i.value * 100)
+        );
 
-            createLineChart(document.getElementById('line-chart'), charts.timeline.labels, charts.timeline.values);
+        createLineChart(document.getElementById('line-chart'), charts.timeline.labels, charts.timeline.values);
 
-            createBarChart(
-                document.getElementById('bar-chart'),
-                [
-                    'Domain Spoofing',
-                    'Shortener',
-                    'Suspicious Keyword',
-                    'No HTTPS',
-                    'Suspicious Subdomain',
-                    'Other'
-                ],
-                [
-                    charts.categories.domain_spoofing,
-                    charts.categories.shortener,
-                    charts.categories.suspicious_keyword,
-                    charts.categories.no_https,
-                    charts.categories.suspicious_subdomain,
-                    charts.categories.other
-                ]
-            );
+        createBarChart(
+            document.getElementById('bar-chart'),
+            [
+                'Domain Spoofing',
+                'Shortener',
+                'Suspicious Keyword',
+                'No HTTPS',
+                'Suspicious Subdomain',
+                'Other'
+            ],
+            [
+                charts.categories.domain_spoofing,
+                charts.categories.shortener,
+                charts.categories.suspicious_keyword,
+                charts.categories.no_https,
+                charts.categories.suspicious_subdomain,
+                charts.categories.other
+            ]
+        );
 
-            createDoughnutChart(
-                document.getElementById('doughnut-chart'),
-                ['Safe', 'Low Confidence', 'Medium Confidence', 'High Confidence'],
-                [
-                    charts.prediction_distribution.safe,
-                    charts.prediction_distribution.low_confidence,
-                    charts.prediction_distribution.medium_confidence,
-                    charts.prediction_distribution.high_confidence
-                ]
-            );
+        createDoughnutChart(
+            document.getElementById('doughnut-chart'),
+            ['Safe', 'Low Confidence', 'Medium Confidence', 'High Confidence'],
+            [
+                charts.prediction_distribution.safe,
+                charts.prediction_distribution.low_confidence,
+                charts.prediction_distribution.medium_confidence,
+                charts.prediction_distribution.high_confidence
+            ]
+        );
 
-            const history = await fetchHistory();
-            renderAdminHistory(history);
-            renderAdminPhishing(history.filter(h => h.result === 'phishing'));
-            renderAdminScanHistory(history.slice(0, 10));
-        } catch (err) {
-            console.error('Admin dashboard refresh error:', err);
-        }
+        const history = await fetchHistory();
+        renderAdminHistory(history);
+        renderAdminPhishing(history.filter(h => h.result === 'phishing'));
+        renderAdminScanHistory(history.slice(0, 10));
+    } catch (err) {
+        console.error('Admin dashboard refresh error:', err);
+    }
 }
 
 async function refreshAdminAnalytics() {
     try {
         const [stats, metrics, charts] = await Promise.all([fetchStats(), fetchMetrics(), fetchCharts()]);
-        
+
         // Performance Panel
         setText('admin-perf-accuracy', `${metrics.accuracy}%`);
         setText('admin-perf-precision', `${metrics.precision}%`);
@@ -799,7 +889,7 @@ async function refreshAdminAnalytics() {
 function renderAdminScanHistory(data) {
     const section = document.getElementById('admin-scan-history-section');
     const body = document.getElementById('admin-scan-history-body');
-    
+
     if (data.length > 0) section.classList.remove('hidden');
     else section.classList.add('hidden');
 
@@ -992,16 +1082,16 @@ function addChatMessage(text, isUser = false) {
     if (!chatbotMessages) return;
     const msgDiv = document.createElement('div');
     msgDiv.className = `chat-msg ${isUser ? 'user-msg' : 'bot-msg'}`;
-    
+
     const contentDiv = document.createElement('div');
     contentDiv.className = 'msg-content';
     contentDiv.textContent = text;
-    
+
     const timeDiv = document.createElement('div');
     timeDiv.className = 'msg-time';
     const now = new Date();
     timeDiv.textContent = now.getHours() + ':' + now.getMinutes().toString().padStart(2, '0');
-    
+
     msgDiv.appendChild(contentDiv);
     msgDiv.appendChild(timeDiv);
     chatbotMessages.appendChild(msgDiv);
@@ -1012,11 +1102,11 @@ function addTypingIndicator() {
     if (!chatbotMessages) return null;
     const msgDiv = document.createElement('div');
     msgDiv.className = 'chat-msg bot-msg typing-indicator-msg';
-    
+
     const contentDiv = document.createElement('div');
     contentDiv.className = 'msg-content typing-dots';
     contentDiv.innerHTML = '<span></span><span></span><span></span>';
-    
+
     msgDiv.appendChild(contentDiv);
     chatbotMessages.appendChild(msgDiv);
     scrollToBottom();
@@ -1025,12 +1115,12 @@ function addTypingIndicator() {
 
 async function sendChatMessage(text) {
     if (!text || !text.trim()) return;
-    
+
     addChatMessage(text, true);
     if (chatbotInput) chatbotInput.value = '';
-    
+
     const indicator = addTypingIndicator();
-    
+
     try {
         const response = await fetch(`${BACKEND_API}/chatbot`, {
             method: 'POST',
@@ -1038,7 +1128,7 @@ async function sendChatMessage(text) {
             body: JSON.stringify({ message: text })
         });
         const data = await response.json();
-        
+
         if (indicator) indicator.remove();
         addChatMessage(data.reply, false);
     } catch (err) {
@@ -1067,19 +1157,19 @@ async function refreshAdminReports() {
     try {
         const response = await fetch(`${BACKEND_API}/admin/reports`);
         const reports = await response.json();
-        
+
         const body = document.getElementById('admin-reports-body');
         if (!body) return;
-        
+
         body.innerHTML = reports.map(r => {
             const isResolved = r.resolved;
-            const statusBadge = isResolved 
-                ? '<span class="badge badge-safe">Resolved</span>' 
+            const statusBadge = isResolved
+                ? '<span class="badge badge-safe">Resolved</span>'
                 : '<span class="badge badge-danger">Pending</span>';
-            const actionBtn = isResolved 
-                ? '<span style="color: var(--text-muted); font-size: 0.85rem;">-</span>' 
+            const actionBtn = isResolved
+                ? '<span style="color: var(--text-muted); font-size: 0.85rem;">-</span>'
                 : `<button class="btn-ghost" style="padding: 4px 10px; font-size: 0.8rem; border: 1px solid #6366f1; color: #6366f1; border-radius: 4px; background: transparent; cursor: pointer;" onclick="resolveReport('${r.id}')">Mark Resolved</button>`;
-            
+
             return `
                 <tr>
                     <td class="url-cell">${r.url}</td>
@@ -1116,11 +1206,11 @@ async function refreshNotifications(username) {
     try {
         const response = await fetch(`${BACKEND_API}/notifications/${encodeURIComponent(username)}`);
         const notifications = await response.json();
-        
+
         const badge = document.getElementById('notification-badge');
         const list = document.getElementById('notifications-list');
         if (!list) return;
-        
+
         const unreadCount = notifications.filter(n => !n.read).length;
         if (badge) {
             if (unreadCount > 0) {
@@ -1131,17 +1221,17 @@ async function refreshNotifications(username) {
                 badge.classList.add('hidden');
             }
         }
-        
+
         if (notifications.length === 0) {
             list.innerHTML = `<div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 15px 0;">No notifications</div>`;
             return;
         }
-        
+
         list.innerHTML = notifications.map(n => {
             const bg = n.read ? 'rgba(255, 255, 255, 0.02)' : 'rgba(99, 102, 241, 0.08)';
             const border = n.read ? 'rgba(255, 255, 255, 0.05)' : 'rgba(99, 102, 241, 0.25)';
             const titleColor = n.read ? 'var(--text-primary)' : '#818cf8';
-            
+
             return `
                 <div class="notification-item" style="padding: 10px; border-radius: 6px; background: ${bg}; border: 1px solid ${border}; cursor: pointer; transition: all 0.2s; margin-bottom: 4px;" onclick="window.markNotificationRead('${n.id}')">
                     <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 4px;">

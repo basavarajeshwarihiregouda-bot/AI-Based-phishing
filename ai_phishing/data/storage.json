@@ -1,82 +1,315 @@
 {
     "users": {
         "user": {
-            "password": "user1234",
+            "password": "user123",
             "role": "user",
             "attempts": 0,
-            "lockout_until": 0
+            "lockout_until": 0,
+            "failed_attempts": 0,
+            "lock_until": 0
         },
         "admin": {
             "password": "admin123",
             "role": "admin",
             "attempts": 0,
-            "lockout_until": 0
+            "lockout_until": 0,
+            "failed_attempts": 0,
+            "lock_until": 0
         },
         "useruser": {
             "password": "newpass123newpass123",
             "role": "user",
             "attempts": 0,
-            "lockout_until": 0
+            "lockout_until": 0,
+            "failed_attempts": 0,
+            "lock_until": 0
         },
         "newuser": {
             "password": "Pass123!",
             "email": "test@test.com",
             "role": "user",
             "attempts": 0,
-            "lockout_until": 0
+            "lockout_until": 0,
+            "failed_attempts": 0,
+            "lock_until": 0
         },
         "user1": {
             "password": "user@111",
             "email": "test@gmail.com",
             "role": "user",
             "attempts": 1,
-            "lockout_until": 0
+            "lockout_until": 0,
+            "failed_attempts": 1,
+            "lock_until": 0
         },
         "user2": {
             "password": "Pass123!Pass123!",
             "email": "user2@gmail.com",
             "role": "user",
             "attempts": 4,
-            "lockout_until": 0
+            "lockout_until": 0,
+            "failed_attempts": 4,
+            "lock_until": 0
         },
         "user3": {
             "password": "Pass123!",
             "email": "user2@gmail.com",
             "role": "user",
             "attempts": 0,
-            "lockout_until": 0
+            "lockout_until": 0,
+            "failed_attempts": 0,
+            "lock_until": 0
         },
         "user4": {
             "password": "user@444",
             "email": "user4@gmail.com",
             "role": "user",
             "attempts": 0,
-            "lockout_until": 0
+            "lockout_until": 0,
+            "failed_attempts": 0,
+            "lock_until": 0
         },
         "tester123": {
             "password": "Pass123!",
             "email": "tester123@example.com",
             "role": "user",
             "attempts": 0,
-            "lockout_until": 0
+            "lockout_until": 0,
+            "failed_attempts": 0,
+            "lock_until": 0
+        },
+        "Abhay": {
+            "password": "Password123!",
+            "email": "test@example.com",
+            "role": "user",
+            "attempts": 0,
+            "lockout_until": 0,
+            "failed_attempts": 0,
+            "lock_until": 0
+        },
+        "Basavarajeshwari": {
+            "password": "Password123!",
+            "email": "test@example.com",
+            "role": "user",
+            "attempts": 0,
+            "lockout_until": 0,
+            "failed_attempts": 0,
+            "lock_until": 0
+        },
+        "PraveenKumar": {
+            "password": "Password123!",
+            "email": "test@example.com",
+            "role": "user",
+            "attempts": 0,
+            "lockout_until": 0,
+            "failed_attempts": 0,
+            "lock_until": 0
         }
     },
     "stats": {
-        "total_requests": 123,
-        "phishing": 56,
-        "legitimate": 67,
+        "total_requests": 135,
+        "phishing": 59,
+        "legitimate": 76,
         "users": [
-            "extension_user",
-            "newuser",
             "guest",
-            "user",
-            "tester123",
             "admin",
+            "user",
+            "user4",
+            "tester123",
+            "newuser",
             "user1",
-            "user4"
+            "extension_user"
         ]
     },
     "history": [
+        {
+            "id": "df06cdb9",
+            "url": "https://www.sdmcet.com",
+            "username": "user",
+            "timestamp": 1779809918.1101935,
+            "result": "phishing",
+            "probability": 0.9867434528525407,
+            "analysis": {
+                "domain": "sdmcet.com",
+                "length": 22,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            }
+        },
+        {
+            "id": "c38645df",
+            "url": "https://www.hvjhv.com",
+            "username": "user",
+            "timestamp": 1779809908.1517305,
+            "result": "phishing",
+            "probability": 0.9811505801270831,
+            "analysis": {
+                "domain": "hvjhv.com",
+                "length": 21,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            }
+        },
+        {
+            "id": "8478687e",
+            "url": "https://www.instagram.com",
+            "username": "user",
+            "timestamp": 1779809876.8685215,
+            "result": "legitimate",
+            "probability": 0.9956137758161119,
+            "analysis": {
+                "domain": "instagram.com",
+                "length": 25,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain"
+        },
+        {
+            "id": "eb28185f",
+            "url": "https://www.oracle.com",
+            "username": "user",
+            "timestamp": 1779809856.1524885,
+            "result": "legitimate",
+            "probability": 0.9849960022176381,
+            "analysis": {
+                "domain": "oracle.com",
+                "length": 22,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain"
+        },
+        {
+            "id": "ae8a9000",
+            "url": "https://www.abc.com",
+            "username": "user",
+            "timestamp": 1779804587.3872511,
+            "result": "phishing",
+            "probability": 0.9623922652389424,
+            "analysis": {
+                "domain": "abc.com",
+                "length": 19,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            }
+        },
+        {
+            "id": "4b003966",
+            "url": "abcd.com",
+            "username": "user",
+            "timestamp": 1779803978.020038,
+            "result": "legitimate",
+            "probability": 1.3201128594225408e-05,
+            "analysis": {
+                "domain": "abcd.com",
+                "length": 8,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            }
+        },
+        {
+            "id": "ced38564",
+            "url": "sub.example.net",
+            "username": "guest",
+            "timestamp": 1779803599.8574731,
+            "result": "legitimate",
+            "probability": 8.133064316895041e-06,
+            "analysis": {
+                "domain": "sub.example.net",
+                "length": 15,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            }
+        },
+        {
+            "id": "440fa0c9",
+            "url": "github.com/login",
+            "username": "guest",
+            "timestamp": 1779803599.8361828,
+            "result": "legitimate",
+            "probability": 0.0068296536477388085,
+            "analysis": {
+                "domain": "github.com",
+                "length": 16,
+                "https": false,
+                "suspicious_keywords": [
+                    "login"
+                ],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain"
+        },
+        {
+            "id": "ac6744ff",
+            "url": "google.com",
+            "username": "guest",
+            "timestamp": 1779803599.8040516,
+            "result": "legitimate",
+            "probability": 1.3549112102722958e-05,
+            "analysis": {
+                "domain": "google.com",
+                "length": 10,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain"
+        },
+        {
+            "id": "52acdec2",
+            "url": "www.amazon.in",
+            "username": "guest",
+            "timestamp": 1779803599.7851503,
+            "result": "legitimate",
+            "probability": 1.3911210243712227e-05,
+            "analysis": {
+                "domain": "amazon.in",
+                "length": 13,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain"
+        },
+        {
+            "id": "e32c770e",
+            "url": "http://abc.org",
+            "username": "guest",
+            "timestamp": 1779803599.7643366,
+            "result": "legitimate",
+            "reason": "trusted domain",
+            "analysis": {
+                "domain": "abc.org",
+                "length": 14,
+                "https": false,
+                "suspicious_keywords": [],
+                "is_ip": false
+            }
+        },
+        {
+            "id": "26207b4f",
+            "url": "https://google.com",
+            "username": "guest",
+            "timestamp": 1779803599.7332032,
+            "result": "legitimate",
+            "probability": 0.9540752308119002,
+            "analysis": {
+                "domain": "google.com",
+                "length": 18,
+                "https": true,
+                "suspicious_keywords": [],
+                "is_ip": false
+            },
+            "reason": "Known trusted domain"
+        },
         {
             "id": "ee4c8280",
             "url": "xyz123",
@@ -1432,190 +1665,6 @@
                 "suspicious_keywords": [],
                 "is_ip": false
             }
-        },
-        {
-            "id": "cc979752",
-            "url": "https://www.iciciibank.com",
-            "username": "guest",
-            "timestamp": 1778092407.792743,
-            "result": "phishing",
-            "reason": "typo detected",
-            "analysis": {
-                "domain": "iciciibank.com",
-                "length": 26,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "38774375",
-            "url": "https://www.icicibank.com",
-            "username": "guest",
-            "timestamp": 1778092403.4029675,
-            "result": "legitimate",
-            "reason": "trusted domain",
-            "analysis": {
-                "domain": "icicibank.com",
-                "length": 25,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "8e7793fa",
-            "url": "http://google.com",
-            "username": "guest",
-            "timestamp": 1778091348.6922407,
-            "result": "legitimate",
-            "reason": "trusted domain",
-            "analysis": {
-                "domain": "google.com",
-                "length": 17,
-                "https": false,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "6a93621d",
-            "url": "http://google.com.fake-login.xyz",
-            "username": "guest",
-            "timestamp": 1778091332.8241622,
-            "result": "phishing",
-            "probability": 0.9999439157915926,
-            "analysis": {
-                "domain": "google.com.fake-login.xyz",
-                "length": 32,
-                "https": false,
-                "suspicious_keywords": [
-                    "login"
-                ],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "ad96f778",
-            "url": "http://google.com",
-            "username": "guest",
-            "timestamp": 1778091273.8413522,
-            "result": "legitimate",
-            "reason": "trusted domain",
-            "analysis": {
-                "domain": "google.com",
-                "length": 17,
-                "https": false,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "47d2055c",
-            "url": "http://google.com.fake-login.xyz",
-            "username": "guest",
-            "timestamp": 1778091257.7991,
-            "result": "phishing",
-            "probability": 0.9999439157915926,
-            "analysis": {
-                "domain": "google.com.fake-login.xyz",
-                "length": 32,
-                "https": false,
-                "suspicious_keywords": [
-                    "login"
-                ],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "923bebae",
-            "url": "https://www.g0ogle.com",
-            "username": "guest",
-            "timestamp": 1778091241.0971682,
-            "result": "phishing",
-            "probability": 0.9854102485376129,
-            "analysis": {
-                "domain": "g0ogle.com",
-                "length": 22,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "cf5a16ab",
-            "url": "https://www.google.com",
-            "username": "guest",
-            "timestamp": 1778091235.533149,
-            "result": "legitimate",
-            "reason": "trusted domain",
-            "analysis": {
-                "domain": "google.com",
-                "length": 22,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "1aee8d32",
-            "url": "https://www.hdfCbank.com",
-            "username": "guest",
-            "timestamp": 1778091226.1014497,
-            "result": "phishing",
-            "reason": "typo detected",
-            "analysis": {
-                "domain": "hdfCbank.com",
-                "length": 24,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "00204b4e",
-            "url": "https://www.hdfcbank.com",
-            "username": "guest",
-            "timestamp": 1778091218.1636348,
-            "result": "legitimate",
-            "reason": "trusted domain",
-            "analysis": {
-                "domain": "hdfcbank.com",
-                "length": 24,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "2b7b7b0e",
-            "url": "https://ocw.mit.edu",
-            "username": "user4",
-            "timestamp": 1777836967.1142206,
-            "result": "legitimate",
-            "reason": "trusted domain",
-            "analysis": {
-                "domain": "ocw.mit.edu",
-                "length": 19,
-                "https": true,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
-        },
-        {
-            "id": "23848a85",
-            "url": "\"https://ocw.mit.edu",
-            "username": "user4",
-            "timestamp": 1777836959.869057,
-            "result": "legitimate",
-            "probability": 0.4841591688949335,
-            "analysis": {
-                "domain": "",
-                "length": 20,
-                "https": false,
-                "suspicious_keywords": [],
-                "is_ip": false
-            }
         }
     ],
     "bookmarks": {
@@ -1638,6 +1687,20 @@
         ]
     },
     "reports": [
+        {
+            "id": "cc91ada3",
+            "url": "https://www.sdmcet.com",
+            "prediction": "phishing",
+            "report_type": "Actually Legit",
+            "user": "user",
+            "comment": "its a safe url",
+            "timestamp": 1779809937.98,
+            "confidence": 99,
+            "resolved": true,
+            "status": "Resolved",
+            "resolved_at": 1779809967.0270958,
+            "resolved_by": "admin"
+        },
         {
             "id": "8d5e0f02",
             "url": "https://test-notification.com",
@@ -1690,6 +1753,15 @@
         }
     ],
     "notifications": [
+        {
+            "id": "5aac51f7",
+            "user": "user",
+            "title": "Report Resolved",
+            "message": "Your phishing report has been resolved.",
+            "url": "https://www.sdmcet.com",
+            "read": true,
+            "timestamp": 1779809967.0271575
+        },
         {
             "id": "6c50adc1",
             "user": "user",

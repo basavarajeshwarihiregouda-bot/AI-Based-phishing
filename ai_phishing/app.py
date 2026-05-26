@@ -25,10 +25,10 @@ def load_data():
             data["stats"]["users"] = set(data["stats"].get("users", []))
             # Ensure users have lockout fields
             for username in data["users"]:
-                if "attempts" not in data["users"][username]:
-                    data["users"][username]["attempts"] = 0
-                if "lockout_until" not in data["users"][username]:
-                    data["users"][username]["lockout_until"] = 0
+                if "failed_attempts" not in data["users"][username]:
+                    data["users"][username]["failed_attempts"] = data["users"][username].get("attempts", 0)
+                if "lock_until" not in data["users"][username]:
+                    data["users"][username]["lock_until"] = data["users"][username].get("lockout_until", 0)
             if "reports" not in data:
                 data["reports"] = []
             if "notifications" not in data:
@@ -36,8 +36,8 @@ def load_data():
             return data
     return {
         "users": {
-            "user": {"password": "user123", "role": "user", "attempts": 0, "lockout_until": 0},
-            "admin": {"password": "admin123", "role": "admin", "attempts": 0, "lockout_until": 0}
+            "user": {"password": "user123", "role": "user", "failed_attempts": 0, "lock_until": 0},
+            "admin": {"password": "admin123", "role": "admin", "failed_attempts": 0, "lock_until": 0}
         },
         "stats": {
             "total_requests": 0,
@@ -127,26 +127,27 @@ def login():
     password = req.get("password")
 
     users = data_store["users"]
-    if username not in users:
-        return jsonify({"status": "error", "message": "User not found"}), 401
-
-    user = users[username]
     now = time.time()
 
+    if username not in users:
+        return jsonify({"status": "error", "message": "Invalid username or password."}), 401
+
+    user = users[username]
+
     # CHECK LOCKOUT
-    if user.get("lockout_until", 0) > now:
-        remaining = int(user["lockout_until"] - now)
+    if user.get("lock_until", 0) > now:
+        remaining = int(user["lock_until"] - now)
         return jsonify({
             "status": "error", 
-            "message": f"Account locked. Try again in {remaining}s",
+            "message": "Too many failed attempts. Try again after 1 minute.",
             "lockout": True,
             "remaining": remaining
         }), 403
 
     if user["password"] == password:
         # Success - reset attempts
-        user["attempts"] = 0
-        user["lockout_until"] = 0
+        user["failed_attempts"] = 0
+        user["lock_until"] = 0
         save_data(data_store)
         return jsonify({
             "status": "success",
@@ -154,14 +155,14 @@ def login():
         })
     else:
         # Failure - increment attempts
-        user["attempts"] = user.get("attempts", 0) + 1
-        if user["attempts"] >= 5:
-            user["lockout_until"] = now + 60 # 1 minute lockout
-            user["attempts"] = 0 # reset attempts for next cycle after lockout
+        user["failed_attempts"] = user.get("failed_attempts", 0) + 1
+        if user["failed_attempts"] >= 5:
+            user["lock_until"] = now + 60 # 1 minute lockout
+            user["failed_attempts"] = 0 # reset attempts for next cycle after lockout
             save_data(data_store)
             return jsonify({
                 "status": "error", 
-                "message": "Too many attempts. Account locked for 1 min.",
+                "message": "Too many failed attempts. Try again after 1 minute.",
                 "lockout": True,
                 "remaining": 60
             }), 403
@@ -169,7 +170,7 @@ def login():
         save_data(data_store)
         return jsonify({
             "status": "error", 
-            "message": f"Invalid password. {5 - user['attempts']} attempts remaining."
+            "message": f"Invalid password. {5 - user['failed_attempts']} attempts remaining."
         }), 401
 
 @app.route("/reset_password", methods=["POST"])
@@ -180,8 +181,8 @@ def reset_password():
 
     if username in data_store["users"]:
         data_store["users"][username]["password"] = new_password
-        data_store["users"][username]["attempts"] = 0
-        data_store["users"][username]["lockout_until"] = 0
+        data_store["users"][username]["failed_attempts"] = 0
+        data_store["users"][username]["lock_until"] = 0
         save_data(data_store)
         return jsonify({"status": "success", "message": "Password reset successfully"})
     
@@ -197,6 +198,11 @@ def register():
 
     if not username or not password:
         return jsonify({"status": "error", "message": "Missing credentials"}), 400
+
+    # USERNAME VALIDATION: Only alphabets, max 30 characters
+    import re
+    if not re.match(r"^[A-Za-z]{1,30}$", username):
+        return jsonify({"status": "error", "message": "Username must contain only alphabets and max 30 characters"}), 400
 
     if username in data_store["users"]:
         return jsonify({"status": "error", "message": "Username already exists"}), 409
@@ -239,6 +245,15 @@ def predict():
         url = "https://" + url_cleaned[6:]
     elif url_cleaned.startswith("http:") and not url_cleaned.startswith("http://"):
         url = "http://" + url_cleaned[5:]
+
+    # URL Validation
+    import re
+    url_pattern = re.compile(
+        r'^(?:https?://)?(?:www\.)?(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:/.*)?$',
+        re.IGNORECASE
+    )
+    if not url_pattern.match(url):
+        return jsonify({"success": False, "message": "IT IS NOT A VALID URL"}), 400
 
     rule_result, rule_reason = check_rules(url)
     if rule_result:

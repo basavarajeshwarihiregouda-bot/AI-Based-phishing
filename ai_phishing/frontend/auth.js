@@ -1,24 +1,22 @@
 // ===== AUTH MODULE =====
-const API_BASE = 'https://phishing-detection-project-1-ysuh.onrender.com';
+const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://127.0.0.1:5000'
+    : 'https://phishing-detection-project-1-ysuh.onrender.com';
 
 let currentUser = null;
 
 export async function authenticate(username, password) {
-    try {
-        const res = await fetch(`${API_BASE}/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, password })
-        });
-        if (res.ok) {
-            const data = await res.json();
-            currentUser = { username, role: data.role };
-            return currentUser;
-        }
-    } catch (err) {
-        console.error("Login error:", err);
+    const res = await fetch(`${API_BASE}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (res.ok) {
+        currentUser = { username, role: data.role };
+        return currentUser;
     }
-    return null;
+    throw { message: data.message || "Invalid credentials", lockout: data.lockout, remaining: data.remaining };
 }
 
 export async function register(username, password, email) {
